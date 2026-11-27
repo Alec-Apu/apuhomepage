@@ -16,6 +16,6 @@ const currentYear = new Date().getFullYear()
       &nbsp;&nbsp;<span id="runtime_span">{{ runtime }}</span>
     </div>
     <div id="lrc" v-show="musicStore.isPlaying"></div>
-    <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">豫ICP备2026061004</a>
+    <a v-show="!musicStore.isPlaying" href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">豫ICP备2026061004</a>
   </footer>
 </template>

@@ -10,9 +10,6 @@
     <meta name="description" content="TeamSpeak 使用教程 - 如何连接服务器并开始语音">
     <title>TeamSpeak 使用教程 </title>
 
-    <!-- jQuery -->
-    <script src="https://cdn.bootcdn.net/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
-
     <!-- HarmonyOS Sans 字体（B站 CDN） -->
     <link rel="stylesheet" href="https://s1.hdslb.com/bfs/static/jinkela/long/font/regular.css" />
 
@@ -25,7 +22,6 @@
 
     <link rel="stylesheet" href="./css/style.css">
     <link rel="stylesheet" href="./css/mobile.css">
-    <link rel="stylesheet" href="./css/loading.css">
     <link rel="stylesheet" href="./css/animation.css">
     <link rel="stylesheet" href="./css/tsstyle.css">
 
@@ -34,23 +30,6 @@
 </head>
 
 <body>
-
-    <!-- 加载动画 -->
-    <div id="loading-box">
-        <div class="loading-left-bg"></div>
-        <div class="loading-right-bg"></div>
-        <div class="spinner-box">
-            <div class="loader">
-                <div class="inner one"></div>
-                <div class="inner two"></div>
-                <div class="inner three"></div>
-            </div>
-            <div class="loading-word">
-                <p class="loading-title">TeamSpeak 使用教程</p>
-                <span id="loading-text">加载中</span>
-            </div>
-        </div>
-    </div>
 
     <div class="bg-all">
         <img id="bg" onerror="this.classList.add('error');" alt="">
@@ -456,15 +435,7 @@
     <!-- 背景系统脚本（与主页保持一致） -->
     <script src="../js/js.cookie.js"></script>
     <script src="../js/set.js"></script>
-    
-    <!-- 加载动画处理 -->
-    <script>
-        window.addEventListener("load", function () {
-            // 页面加载完成后移除加载动画
-            $("#loading-box").attr("class", "loaded");
-        });
-    </script>
-    
+
     <!-- 本页交互脚本 -->
     <script src="./js/main.js"></script>
 </body>

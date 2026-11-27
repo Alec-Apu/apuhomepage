@@ -16,7 +16,7 @@ export const linkCards = [
   ],
   [
     { icon: 'fa-solid fa-compass', name: '点阵图转换', url: '/I2B/' },
-    { icon: 'fa-solid fa-book-bookmark', name: 'MC皮肤站', url: 'https://apu.alecapu.com:10443' },
+    { icon: 'fa-solid fa-book-bookmark', name: 'MC皮肤站', url: 'https://skin.alecapu.com/' },
     { icon: 'fa-solid fa-flask', name: '直连TS', url: 'ts3server://alecapu.com?port=9987' },
   ],
 ]
@@ -26,7 +26,7 @@ export const quickLinks = [
   [
     { name: '腾讯元宝', url: 'https://yuanbao.tencent.com/' },
     { name: 'Github', url: 'https://github.com/' },
-    { name: 'MC皮肤站', url: 'https://apu.alecapu.com:10443' },
+    { name: 'MC皮肤站', url: 'https://skin.alecapu.com/' },
   ],
   [
     { name: 'DeepSeek', url: 'https://deepseek.com/' },

@@ -12,7 +12,7 @@ export const linkCards = [
   [
     { icon: 'fa-solid fa-music', name: '音乐解锁', url: '/UnlockMusic/' },
     { icon: 'fa-solid fa-cloud', name: 'TS指南', url: '/ts-guide/' },
-    { icon: 'fa-solid fa-compass', name: '在线换肤 · 待开发', url: null },
+    { icon: 'fa-solid fa-headphones', name: 'TS 点歌', url: 'https://music.alecapu.com/' },
   ],
   [
     { icon: 'fa-solid fa-compass', name: '点阵图转换', url: '/I2B/' },

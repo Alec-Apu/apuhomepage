@@ -12,7 +12,7 @@ const currentYear = new Date().getFullYear()
   <footer id="footer" class="fixed-bottom footer">
     <div class="power" v-show="!musicStore.isPlaying">
       Copyright&nbsp;&copy;&nbsp;<span id="power-year">2020 -</span>{{ currentYear }}
-      <a href="https://alecapu.com" id="power-text">Alec</a>
+      <a id="power-text" href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">豫ICP备2026061004</a>
       &nbsp;&nbsp;<span id="runtime_span">{{ runtime }}</span>
     </div>
     <div id="lrc" v-show="musicStore.isPlaying"></div>

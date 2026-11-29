@@ -36,4 +36,7 @@ const emit = defineEmits(['enter'])
   text-shadow: 0 1px 4px #000;
 }
 .welcome-registration a { color: inherit; }
+@media (max-width: 768px) {
+  .welcome-registration { display: none; }
+}
 </style>

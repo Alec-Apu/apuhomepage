@@ -29,6 +29,6 @@ const currentYear = new Date().getFullYear()
   .footer-copy, #lrc { display: none !important; }
 }
 @media (max-width: 768px) {
-  footer#footer.fixed-bottom { bottom: calc(64px + env(safe-area-inset-bottom)); }
+  footer#footer.fixed-bottom { display: none !important; }
 }
 </style>

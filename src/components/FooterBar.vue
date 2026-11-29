@@ -2,8 +2,8 @@
 import { useRuntimeCounter } from '@/composables/useRuntimeCounter'
 import { useMusicStore } from '@/stores/music'
 
-/** 底部栏：播放中显示歌词，否则显示版权与运行时长 */
-const { runtime } = useRuntimeCounter()
+const showRuntime = false
+const runtime = showRuntime ? useRuntimeCounter().runtime : null
 const musicStore = useMusicStore()
 const currentYear = new Date().getFullYear()
 </script>
@@ -12,8 +12,8 @@ const currentYear = new Date().getFullYear()
   <footer id="footer" class="fixed-bottom footer">
     <div class="power footer-line">
       <span class="footer-copy" v-show="!musicStore.isPlaying">Copyright © 2020 -{{ currentYear }}</span>
-      <a id="power-text" href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">豫ICP备2026061004号-1</a>
-      <span id="runtime_span" class="footer-copy" v-show="!musicStore.isPlaying">{{ runtime }}</span>
+      <a v-show="!musicStore.isPlaying" id="power-text" href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">豫ICP备2026061004号-1</a>
+      <span v-if="showRuntime && !musicStore.isPlaying" id="runtime_span" class="footer-copy">{{ runtime }}</span>
       <div id="lrc" v-show="musicStore.isPlaying"></div>
     </div>
   </footer>
@@ -26,7 +26,7 @@ const currentYear = new Date().getFullYear()
 @media (max-width: 992px) {
   footer#footer.fixed-bottom { display: flex !important; width: max-content; max-width: 90%; height: 30px; padding: 0 .75rem; }
   .footer-line { line-height: 1.4; }
-  .footer-copy, #lrc { display: none !important; }
+  .footer-copy { display: none !important; }
 }
 @media (max-width: 768px) {
   footer#footer.fixed-bottom { display: none !important; }

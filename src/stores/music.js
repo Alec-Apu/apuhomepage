@@ -24,7 +24,7 @@ export const useMusicStore = defineStore('music', () => {
     const ID = '4756780495'
 
     try {
-      const res = await fetch(`/meting/?server=${SERVER}&type=${TYPE}&id=${ID}`)
+      const res = await fetch(`https://kennyz.cn:11444/meting/?server=${SERVER}&type=${TYPE}&id=${ID}`)
       const data = await res.json()
 
       const player = new APlayer({

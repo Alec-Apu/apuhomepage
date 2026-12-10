@@ -30,3 +30,9 @@ test('Audio redirects reject unexpected hosts and unsupported tracks',async()=>{
  });
  try{const r=await fetch(h.base+'/api/home-music/stream/001234abc',{redirect:'manual'});assert.equal(r.status,502);assert.equal(r.headers.has('location'),false)}finally{await h.close()}
 })
+
+test('IP location uses client IP, never server IP, and falls back to Zhengzhou',async()=>{
+ let requested='';const app=express();app.set('trust proxy','loopback');configureHomeServices(app,{request:async(url)=>{requested=url;return response({success:true,city:'Shanghai',latitude:31.23,longitude:121.47})}});
+ const server=app.listen(0,'127.0.0.1');await once(server,'listening');const base='http://127.0.0.1:'+server.address().port;
+ try{let r=await fetch(base+'/api/home-weather/location');assert.equal((await r.json()).name,'郑州');assert.equal(requested,'');r=await fetch(base+'/api/home-weather/location',{headers:{'X-Forwarded-For':'8.8.8.8'}});assert.equal((await r.json()).name,'Shanghai');assert.equal(requested,'https://ipwho.is/8.8.8.8');assert.equal(r.headers.get('cache-control'),'no-store')}finally{server.closeAllConnections();await new Promise(resolve=>server.close(resolve))}
+})

@@ -1,3 +1,4 @@
+import { isIP } from 'node:net'
 const validMid = mid => typeof mid === 'string' && /^[a-zA-Z0-9]{5,40}$/.test(mid)
 export function configureHomeServices(app, { request = fetch } = {}) {
   const cache = new Map(), pending = new Map(), tracks = new Map()
@@ -90,6 +91,19 @@ export function configureHomeServices(app, { request = fetch } = {}) {
     if (name.length < 2) return res.json({ cities: [] })
     const data = await json('https://geocoding-api.open-meteo.com/v1/search?' + new URLSearchParams({ name, count: '6', language: 'zh', format: 'json' }), 86_400_000)
     res.json({ cities: (data.results || []).map(c => ({ name: c.name, region: [c.admin1, c.country].filter(Boolean).join(' · '), latitude: c.latitude, longitude: c.longitude })) })
+  }))
+  app.get('/api/home-weather/location', route(async (req, res) => {
+    res.set('Cache-Control', 'no-store')
+    const fallback = { name: '郑州', latitude: 34.75778, longitude: 113.64861, fallback: true }
+    const ip = String(req.ip || '').replace(/^::ffff:/, '')
+    if (!isIP(ip) || /^(127\.|10\.|192\.168\.|169\.254\.|0\.|172\.(1[6-9]|2\d|3[01])\.)/.test(ip) || /^(::1$|f[cd]|fe[89ab])/i.test(ip)) return res.json(fallback)
+    try {
+      let data
+      try { data = await json('https://ipwho.is/' + encodeURIComponent(ip), 3_600_000) }
+      catch { data = await json('https://ipapi.co/' + encodeURIComponent(ip) + '/json/', 3_600_000) }
+      if (data.success === false || data.error || !Number.isFinite(data.latitude) || !Number.isFinite(data.longitude)) return res.json(fallback)
+      res.json({ name: String(data.city || data.region || 'IP 所在地').slice(0, 60), latitude: data.latitude, longitude: data.longitude, fallback: false })
+    } catch { res.json(fallback) }
   }))
   app.get('/api/home-weather/current', route(async (req, res) => {
     const lat = Number(req.query.lat ?? 34.75778), lon = Number(req.query.lon ?? 113.64861)

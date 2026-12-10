@@ -22,14 +22,15 @@ export const useWeatherStore = defineStore('weather', () => {
   async function setLocation(value) { ++locationGeneration; location.value = value; city.value = value.name; temperature.value = ''; weather.value = '加载中…'; windDirection.value = ''; windPower.value = ''; localStorage.setItem('alec-weather-location', JSON.stringify(value)); return fetchWeather() }
   async function locate() {
     const version = ++locationGeneration
-    const position = await new Promise(resolve => {
-      if (!navigator.geolocation) return resolve(null)
-      const timer = setTimeout(() => resolve(null), 12500)
-      navigator.geolocation.getCurrentPosition(p => { clearTimeout(timer); resolve(p) }, () => { clearTimeout(timer); resolve(null) }, { timeout: 12000, maximumAge: 300000 })
-    })
+    let position = DEFAULT_LOCATION
+    try {
+      const response = await fetch('/api/home-weather/location', { signal: AbortSignal.timeout(18000), cache: 'no-store' })
+      const data = await response.json()
+      if (response.ok && typeof data.name === 'string' && Number.isFinite(data.latitude) && Number.isFinite(data.longitude)) position = data
+    } catch {}
     if (version !== locationGeneration) return false
-    await setLocation(position ? { name: '当前位置', latitude: position.coords.latitude, longitude: position.coords.longitude } : DEFAULT_LOCATION)
-    return Boolean(position)
+    await setLocation(position)
+    return position !== DEFAULT_LOCATION && !position.fallback
   }
   function initialize() { return initialization ||= locate() }
   return { city, weather, temperature, windDirection, windPower, error, loading, updatedAt, location, fetchWeather, setLocation, locate, initialize }

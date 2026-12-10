@@ -8,6 +8,7 @@ import { configureHomeServices } from './home-services.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const app = express()
+app.set('trust proxy', 'loopback')
 const PORT = process.env.PORT || 11440
 const HOST = '127.0.0.1'
 const METING_API_BASE = process.env.METING_API_BASE || 'https://kennyz.cn:11444/meting/'

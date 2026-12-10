@@ -1,13 +1,11 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
-const DEFAULT_LOCATION = { name: '周口', latitude: 33.61473, longitude: 114.64986 }
+const DEFAULT_LOCATION = { name: '郑州', latitude: 34.75778, longitude: 113.64861 }
 const labels = { 0:'晴',1:'晴间多云',2:'多云',3:'阴',45:'雾',48:'雾凇',51:'小毛毛雨',53:'毛毛雨',55:'较强毛毛雨',56:'冻毛毛雨',57:'冻毛毛雨',61:'小雨',63:'中雨',65:'大雨',66:'冻雨',67:'冻雨',71:'小雪',73:'中雪',75:'大雪',77:'冰粒',80:'小阵雨',81:'阵雨',82:'强阵雨',85:'阵雪',86:'强阵雪',95:'雷雨',96:'雷雨冰雹',99:'强雷雨冰雹' }
 export const useWeatherStore = defineStore('weather', () => {
-  let saved; try { saved = JSON.parse(localStorage.getItem('alec-weather-location')) } catch {}
-  const valid = saved && typeof saved.name === 'string' && Number.isFinite(saved.latitude) && Number.isFinite(saved.longitude) && Math.abs(saved.latitude) <= 90 && Math.abs(saved.longitude) <= 180
-  const location = ref(valid ? saved : DEFAULT_LOCATION)
+  const location = ref(DEFAULT_LOCATION)
   const city = ref(location.value.name), weather = ref('加载中…'), temperature = ref(''), windDirection = ref(''), windPower = ref(''), error = ref(false), loading = ref(false), updatedAt = ref('')
-  let generation = 0
+  let generation = 0, locationGeneration = 0, initialization
   async function fetchWeather() {
     const version = ++generation; loading.value = true
     try {
@@ -21,6 +19,18 @@ export const useWeatherStore = defineStore('weather', () => {
     } catch { if (version === generation) { error.value = true; if (!temperature.value) weather.value = '暂不可用'; } return false }
     finally { if (version === generation) loading.value = false }
   }
-  async function setLocation(value) { location.value = value; city.value = value.name; temperature.value = ''; weather.value = '加载中…'; windDirection.value = ''; windPower.value = ''; localStorage.setItem('alec-weather-location', JSON.stringify(value)); return fetchWeather() }
-  return { city, weather, temperature, windDirection, windPower, error, loading, updatedAt, location, fetchWeather, setLocation }
+  async function setLocation(value) { ++locationGeneration; location.value = value; city.value = value.name; temperature.value = ''; weather.value = '加载中…'; windDirection.value = ''; windPower.value = ''; localStorage.setItem('alec-weather-location', JSON.stringify(value)); return fetchWeather() }
+  async function locate() {
+    const version = ++locationGeneration
+    const position = await new Promise(resolve => {
+      if (!navigator.geolocation) return resolve(null)
+      const timer = setTimeout(() => resolve(null), 12500)
+      navigator.geolocation.getCurrentPosition(p => { clearTimeout(timer); resolve(p) }, () => { clearTimeout(timer); resolve(null) }, { timeout: 12000, maximumAge: 300000 })
+    })
+    if (version !== locationGeneration) return false
+    await setLocation(position ? { name: '当前位置', latitude: position.coords.latitude, longitude: position.coords.longitude } : DEFAULT_LOCATION)
+    return Boolean(position)
+  }
+  function initialize() { return initialization ||= locate() }
+  return { city, weather, temperature, windDirection, windPower, error, loading, updatedAt, location, fetchWeather, setLocation, locate, initialize }
 })

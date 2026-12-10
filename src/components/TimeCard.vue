@@ -37,7 +37,7 @@ const refreshWeather = async () => {
   setTimeout(() => { weatherCooldown.value = false }, 60000)
 }
 
-onMounted(() => weather.fetchWeather())
+onMounted(() => weather.initialize())
 </script>
 
 <template>

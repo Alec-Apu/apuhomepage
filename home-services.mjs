@@ -92,7 +92,7 @@ export function configureHomeServices(app, { request = fetch } = {}) {
     res.json({ cities: (data.results || []).map(c => ({ name: c.name, region: [c.admin1, c.country].filter(Boolean).join(' · '), latitude: c.latitude, longitude: c.longitude })) })
   }))
   app.get('/api/home-weather/current', route(async (req, res) => {
-    const lat = Number(req.query.lat ?? 33.61473), lon = Number(req.query.lon ?? 114.64986)
+    const lat = Number(req.query.lat ?? 34.75778), lon = Number(req.query.lon ?? 113.64861)
     if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return res.status(400).json({ error: '天气位置无效' })
     const data = await json('https://api.open-meteo.com/v1/forecast?' + new URLSearchParams({ latitude: lat.toFixed(2), longitude: lon.toFixed(2), current: 'temperature_2m,weather_code,wind_speed_10m,wind_direction_10m', timezone: 'auto' }), 1_200_000)
     if (!data.current || !Number.isFinite(data.current.temperature_2m)) throw new Error('暂未获得天气数据')

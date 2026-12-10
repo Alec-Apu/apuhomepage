@@ -10,7 +10,7 @@ export const socialLinks = [
 /** 链接卡片配置（双行布局） */
 export const linkCards = [
   [
-    { icon: 'fa-solid fa-music', name: '音乐解锁', url: '/UnlockMusic/' },
+    { icon: 'fa-solid fa-music', name: '一起听歌', url: 'https://sound.alecapu.com/' },
     { icon: 'fa-solid fa-cloud', name: 'TS指南', url: '/ts-guide/' },
     { icon: 'fa-solid fa-headphones', name: 'TS 点歌', url: 'https://music.alecapu.com/' },
   ],

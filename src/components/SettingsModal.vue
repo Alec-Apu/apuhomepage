@@ -2,7 +2,8 @@
 import { ref } from 'vue'
 import { useUiStore } from '@/stores/ui'
 import WallpaperSettings from './WallpaperSettings.vue'
-import FullPlayer from './FullPlayer.vue'
+import MusicLibrary from './MusicLibrary.vue'
+import WeatherSettings from './WeatherSettings.vue'
 
 const uiStore = useUiStore()
 const accordionOpen = ref(true)
@@ -47,12 +48,15 @@ const accordionOpen = ref(true)
             </div>
           </div>
         </div>
+        <WeatherSettings />
       </div>
       <div class="box-right">
-        <div id="aplayer">
-          <FullPlayer />
-        </div>
+        <MusicLibrary />
       </div>
     </div>
   </div>
 </template>
+
+<style scoped>
+.box-wrapper{width:min(1400px,90%);height:auto;max-height:88vh;overflow-y:auto;overscroll-behavior:contain;padding:38px;gap:38px;align-items:flex-start}.box-left{flex:0 0 39%;min-width:0}.box-right{flex:1;max-width:none;min-width:0;width:100%;display:block;padding-top:9px}.img-title{margin-left:14px}.img-title-big{font-size:64px!important}#accordion{min-width:0;margin-right:0}.closebox{top:10px;right:17px;cursor:pointer;z-index:2}@media(max-width:1000px){.box-wrapper{padding:30px;gap:26px}.box-left{flex-basis:37%}.img-title-big{font-size:48px!important}}@media(max-width:768px){.box-wrapper{width:96%;max-height:calc(100dvh - 110px);top:calc(50% - 30px);border-radius:22px;padding:32px 18px 20px;gap:23px;flex-direction:column}.box-left,.box-right{width:100%;max-width:100%;flex:none}.box-left{order:2}.box-right{order:1}.img-title{margin-left:0}.img-title-big{font-size:43px!important}#accordion{margin:12px 0 0}.box-right{padding-top:0}}
+</style>

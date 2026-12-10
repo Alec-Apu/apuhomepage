@@ -1,59 +1,26 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
-
-const AMAP_KEY = import.meta.env.VITE_AMAP_KEY
-
-const IPV4_SERVICES = [
-  'https://api-ipv4.ip.sb/ip',
-  'https://ipv4.icanhazip.com',
-]
-
-async function getIPv4() {
-  for (const url of IPV4_SERVICES) {
-    try {
-      const res = await fetch(url, { signal: AbortSignal.timeout(5000) })
-      return (await res.text()).trim()
-    } catch { /* try next */ }
-  }
-  throw new Error('Unable to get IPv4')
-}
-
+const DEFAULT_LOCATION = { name: '周口', latitude: 33.61473, longitude: 114.64986 }
+const labels = { 0:'晴',1:'晴间多云',2:'多云',3:'阴',45:'雾',48:'雾凇',51:'小毛毛雨',53:'毛毛雨',55:'较强毛毛雨',56:'冻毛毛雨',57:'冻毛毛雨',61:'小雨',63:'中雨',65:'大雨',66:'冻雨',67:'冻雨',71:'小雪',73:'中雪',75:'大雪',77:'冰粒',80:'小阵雨',81:'阵雨',82:'强阵雨',85:'阵雪',86:'强阵雪',95:'雷雨',96:'雷雨冰雹',99:'强雷雨冰雹' }
 export const useWeatherStore = defineStore('weather', () => {
-  const city = ref('天气')
-  const weather = ref('加载失败')
-  const temperature = ref('')
-  const windDirection = ref('')
-  const windPower = ref('')
-  const error = ref(false)
-
+  let saved; try { saved = JSON.parse(localStorage.getItem('alec-weather-location')) } catch {}
+  const valid = saved && typeof saved.name === 'string' && Number.isFinite(saved.latitude) && Number.isFinite(saved.longitude) && Math.abs(saved.latitude) <= 90 && Math.abs(saved.longitude) <= 180
+  const location = ref(valid ? saved : DEFAULT_LOCATION)
+  const city = ref(location.value.name), weather = ref('加载中…'), temperature = ref(''), windDirection = ref(''), windPower = ref(''), error = ref(false), loading = ref(false), updatedAt = ref('')
+  let generation = 0
   async function fetchWeather() {
-    error.value = false
+    const version = ++generation; loading.value = true
     try {
-      // 获取 IPv4 地址（高德 IP API 不支持 IPv6，必须显式传 IPv4）
-      const userIp = await getIPv4()
-
-      const locRes = await fetch(`https://restapi.amap.com/v3/ip?key=${AMAP_KEY}&ip=${userIp}`)
-      const locData = await locRes.json()
-      if (locData.status !== '1') throw new Error('定位失败')
-
-      city.value = locData.city || '未知'
-
-      // 根据 adcode 获取天气
-      const weaRes = await fetch(`https://restapi.amap.com/v3/weather/weatherInfo?key=${AMAP_KEY}&city=${locData.adcode}`)
-      const weaData = await weaRes.json()
-
-      const live = weaData?.lives?.[0]
-      if (live) {
-        weather.value = live.weather
-        temperature.value = `${live.temperature}°C`
-        windDirection.value = `${live.winddirection}风`
-        windPower.value = `${live.windpower}级`
-      }
-    } catch (err) {
-      console.error('Weather fetch failed:', err)
-      error.value = true
-    }
+      const response = await fetch('/api/home-weather/current?' + new URLSearchParams({ lat: location.value.latitude, lon: location.value.longitude }), { signal: AbortSignal.timeout(20000) })
+      const data = await response.json()
+      if (!response.ok) throw new Error(data.error || '天气暂不可用')
+      if (version !== generation) return false
+      city.value = location.value.name; weather.value = labels[data.weather_code] || '天气变化'; temperature.value = Math.round(data.temperature_2m) + '°C'
+      windDirection.value = ['北','东北','东','东南','南','西南','西','西北'][Math.round((data.wind_direction_10m || 0) / 45) % 8] + '风'
+      windPower.value = Math.round(data.wind_speed_10m || 0) + ' km/h'; updatedAt.value = data.time; error.value = false; return true
+    } catch { if (version === generation) { error.value = true; if (!temperature.value) weather.value = '暂不可用'; } return false }
+    finally { if (version === generation) loading.value = false }
   }
-
-  return { city, weather, temperature, windDirection, windPower, error, fetchWeather }
+  async function setLocation(value) { location.value = value; city.value = value.name; temperature.value = ''; weather.value = '加载中…'; windDirection.value = ''; windPower.value = ''; localStorage.setItem('alec-weather-location', JSON.stringify(value)); return fetchWeather() }
+  return { city, weather, temperature, windDirection, windPower, error, loading, updatedAt, location, fetchWeather, setLocation }
 })

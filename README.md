@@ -52,13 +52,23 @@ npm start
 
 
 
-### 天气
+### 音乐与天气
 
-天气及地区获取需要 `高德开放平台` 相关 API
+- 音乐源使用自己部署的 [QQMusicApi](https://github.com/L-1124/QQMusicApi/)。复制 `.env.example` 为 `.env`，填写 `QQ_API_URL`、`QQ_API_USER`、`QQ_API_PASSWORD`。认证仅在服务端使用，禁止将真实密码写入 `VITE_` 变量或提交到仓库。
+- 默认 QQ 歌单编号保留为 `4756780495`。打开音乐列表，在「音乐空间」搜索歌曲或歌手，可以播放、暂停、切歌、调整进度和音量。
+- 「我的歌单」可导入 QQ 音乐完整歌单链接、数字编号、包含链接/编号的 TXT 文件，或含 `songs` 数组的 JSON 文件。支持导出当前歌单。最多载入 200 首，个人歌单选择只保存在当前浏览器，可随时恢复默认歌单。
+- 完整搜索返回异常时，自动回退到同一 QQMusicApi 的快捷搜索接口；可播放范围取决于音源账号权限。音频通过 QQ CDN 播放，首页服务只解析播放地址。
+- 天气改用 [Open-Meteo](https://open-meteo.com/)，无需密钥，免费端点适用于个人非商业使用；数据按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 署名。天气默认周口，可以在设置中搜索城市或主动授权浏览器定位，位置只保存在本机。接口数据缓存 20 分钟，城市搜索缓存一天。
+- 音乐和天气均通过本站后端的 `/api/home-music/`、`/api/home-weather/` 调用，因此部署时需要运行 `server.js`，仅上传静态 `dist` 不足以使用这些功能。
 
-- 前往 [高德开放平台控制台](https://console.amap.com/dev/index) 创建一个 `Web 服务` 类型的 `Key`，并将 `Key` 填入 `.env` 中的 `VITE_AMAP_KEY` 中
+验证：
 
-也可自行更换其他方式
+```sh
+node --test tests/home-services.test.mjs
+# 先启动本地服务，浏览器测试默认连接 http://127.0.0.1:11442
+# 可设置 TEST_BASE_URL 指向自己的本地测试地址，需要安装 Microsoft Edge
+node tests/home-browser.mjs
+```
 
 ### 音乐
 

@@ -4,6 +4,7 @@ import cors from 'cors'
 import axios from 'axios'
 import path from 'path'
 import { fileURLToPath } from 'url'
+import { configureHomeServices } from './home-services.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const app = express()
@@ -14,6 +15,7 @@ const isProd = process.env.NODE_ENV === 'production'
 
 app.use(cors())
 app.use(express.json())
+configureHomeServices(app)
 
 // Meting API - music playlist proxy with 5-min cache
 const metingCache = new Map()

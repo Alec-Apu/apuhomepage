@@ -6,6 +6,9 @@ import { useToast } from '@/composables/useToast'
 const container = ref(null)
 const musicStore = useMusicStore()
 const { show } = useToast()
+const onKeydown = (e) => {
+  if (e.code === 'Space' && document.activeElement === document.body) { e.preventDefault(); musicStore.toggle() }
+}
 
 onMounted(async () => {
   // 初始化全功能播放器（设置面板内的 APlayer）
@@ -18,15 +21,9 @@ onMounted(async () => {
   }
 
   /** 空格键切换播放/暂停 */
-  const onKeydown = (e) => {
-    if (e.keyCode === 32 && document.activeElement === document.body) {
-      e.preventDefault()
-      musicStore.toggle()
-    }
-  }
   window.addEventListener('keydown', onKeydown)
-  onUnmounted(() => window.removeEventListener('keydown', onKeydown))
 })
+onUnmounted(() => { window.removeEventListener('keydown', onKeydown); musicStore.destroy() })
 </script>
 
 <template>

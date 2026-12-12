@@ -99,10 +99,19 @@ export function configureHomeServices(app, { request = fetch } = {}) {
     if (!isIP(ip) || /^(127\.|10\.|192\.168\.|169\.254\.|0\.|172\.(1[6-9]|2\d|3[01])\.)/.test(ip) || /^(::1$|f[cd]|fe[89ab])/i.test(ip)) return res.json(fallback)
     try {
       let data
-      try { data = await json('https://ipwho.is/' + encodeURIComponent(ip), 3_600_000) }
+      try { data = await json('https://ipwho.is/' + encodeURIComponent(ip) + '?lang=zh-CN', 3_600_000) }
       catch { data = await json('https://ipapi.co/' + encodeURIComponent(ip) + '/json/', 3_600_000) }
       if (data.success === false || data.error || !Number.isFinite(data.latitude) || !Number.isFinite(data.longitude)) return res.json(fallback)
-      res.json({ name: String(data.city || data.region || 'IP 所在地').slice(0, 60), latitude: data.latitude, longitude: data.longitude, fallback: false })
+      let name = data.city || data.region || ''
+      if (!/\p{Script=Han}/u.test(name)) {
+        const coords = new URLSearchParams({ latitude: data.latitude, longitude: data.longitude, localityLanguage: 'zh' })
+        try {
+          const place = await json('https://api.bigdatacloud.net/data/reverse-geocode-client?' + coords, 86_400_000)
+          name = place.city || place.locality || place.principalSubdivision
+        } catch { name = data.region }
+      }
+      name = /\p{Script=Han}/u.test(name) ? name.replace(/市$/, '') : '当前位置'
+      res.json({ name: name.slice(0, 60), latitude: data.latitude, longitude: data.longitude, fallback: false })
     } catch { res.json(fallback) }
   }))
   app.get('/api/home-weather/current', route(async (req, res) => {

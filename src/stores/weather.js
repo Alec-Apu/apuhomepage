@@ -15,7 +15,9 @@ export const useWeatherStore = defineStore('weather', () => {
       if (version !== generation) return false
       city.value = location.value.name; weather.value = labels[data.weather_code] || '天气变化'; temperature.value = Math.round(data.temperature_2m) + '°C'
       windDirection.value = ['北','东北','东','东南','南','西南','西','西北'][Math.round((data.wind_direction_10m || 0) / 45) % 8] + '风'
-      windPower.value = Math.round(data.wind_speed_10m || 0) + ' km/h'; updatedAt.value = data.time; error.value = false; return true
+      const speed = (data.wind_speed_10m || 0) / 3.6
+      windPower.value = [0.3,1.6,3.4,5.5,8,10.8,13.9,17.2,20.8,24.5,28.5,32.7].filter(limit => speed >= limit).length + '级'
+      updatedAt.value = data.time; error.value = false; return true
     } catch { if (version === generation) { error.value = true; if (!temperature.value) weather.value = '暂不可用'; } return false }
     finally { if (version === generation) loading.value = false }
   }

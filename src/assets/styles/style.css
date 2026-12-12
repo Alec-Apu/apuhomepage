@@ -48,6 +48,47 @@ body :is(.message.cards, .time.cards, .hitokoto.cards, .link-card.cards, .music,
     box-shadow: var(--glass-rim);
 }
 
+#box .box-wrapper {
+    --control-rim:
+        inset -1.5px 1.5px 1px -1px rgb(255 255 255 / 80%),
+        inset 1.5px -1.5px 1px -1px rgb(255 255 255 / 65%),
+        inset -4px 4px 1px -4px rgb(255 255 255 / 45%),
+        inset 4px -4px 1px -4px rgb(255 255 255 / 35%),
+        inset 0 0 2px rgb(10 12 24 / 38%),
+        0 3px 7px rgb(0 0 0 / 10%);
+}
+
+#box #wallpaper .form-radio label,
+#box .weather-settings :is(input, button),
+#box .music-library :where(.tools button, .library-search input, .library-search button, .library-actions button, .library-actions label, .music-results button:not(.result-song), .library-transport button) {
+    border-color: transparent;
+    border-radius: 14px;
+    box-shadow: var(--control-rim);
+}
+
+#box #wallpaper .form-radio input:checked + label,
+#box .tools button[aria-expanded=true],
+#box .library-search input:focus,
+#box .weather-settings input:focus {
+    box-shadow: var(--glass-rim);
+    background-color: rgb(255 255 255 / 24%);
+}
+
+#box .music-library .library-transport button {
+    border-radius: 50%;
+}
+
+#box .music-library .aplayer {
+    box-shadow: var(--control-rim);
+    padding: 9px;
+    box-sizing: border-box;
+    border-radius: 20px !important;
+}
+
+#box .aplayer .aplayer-list-light {
+    box-shadow: var(--control-rim);
+}
+
 .cards {
     transition: 0.5s;
 }
